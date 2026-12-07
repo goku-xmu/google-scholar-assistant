@@ -8,7 +8,7 @@
   <b>增强 Google Scholar 的浏览器扩展：期刊分区标注、期刊范围检索、筛选与引用</b>
 </p>
 
-当前版本：**1.6.0**　·　支持 Chrome / Edge（Manifest V3）　·　[更新日志](CHANGELOG.md)
+当前版本：**1.6.0**　·　支持 Chrome / Edge（Manifest V3）　·　[更新日志](CHANGELOG.md)　·　交流社区：[LINUX DO](https://linux.do)
 
 ## ✨ 主要功能
 
@@ -101,6 +101,10 @@ node tools/build-journal-data.js
 ## 📜 许可证
 
 本项目代码采用 [MIT 许可证](LICENSE)，不含上述第三方组件与期刊数据。
+
+## 🔗 友情链接
+
+- [LINUX DO](https://linux.do)：新的理想型社区
 
 ## 👨‍💻 作者
 
