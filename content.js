@@ -86,7 +86,7 @@ function safeUrl(value) {
 // NCBI 无 API key 时限 3 次/秒；同一页面内所有 NCBI 请求共用一个节流桶
 const API_RATE_LIMITS = {
   'eutils.ncbi.nlm.nih.gov': { bucket: 'ncbi', intervalMs: 350 },
-  // 谷歌学术引用窗口：放慢请求，降低触发人机验证的概率
+  // 谷歌学术：批量读取引用时放慢请求，降低触发人机验证的概率（提取时补全期刊名不受此限，见 throttle: false）
   'scholar.google.com': { bucket: 'scholar', intervalMs: 800 },
   'api.crossref.org': { bucket: 'crossref', intervalMs: 100 }
 };
@@ -103,12 +103,15 @@ async function waitForApiSlot(hostname) {
   }
 }
 
-async function apiFetch(url, options = {}, { timeoutMs = 15000, retries = 2 } = {}) {
+// throttle: false 时跳过按主机限速（如提取时补全期刊名，需并发以保证速度）
+async function apiFetch(url, options = {}, { timeoutMs = 15000, retries = 2, throttle = true } = {}) {
   const hostname = new URL(url, location.href).hostname;
   const externalSignal = options.signal;
 
   for (let attempt = 0; ; attempt += 1) {
-    await waitForApiSlot(hostname);
+    if (throttle) {
+      await waitForApiSlot(hostname);
+    }
     const controller = new AbortController();
     const onExternalAbort = () => controller.abort();
     externalSignal?.addEventListener('abort', onExternalAbort, { once: true });
@@ -1414,7 +1417,8 @@ async function fetchJournalInfo(papers) {
           const full_url = window.location.origin + "/scholar";
           const cite_link = `${full_url}?q=info:${paper.elid}:scholar.google.com/&output=cite&scirp=8&hl=de`;
 
-          const response = await apiFetch(cite_link, {}, { retries: 0 });
+          // 期刊名补全：按批并发（每批 10 篇），不走谷歌学术的引用限速
+          const response = await apiFetch(cite_link, {}, { retries: 0, throttle: false });
           if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
           }

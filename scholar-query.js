@@ -26,7 +26,7 @@
   function parse(text) {
     const groups = [];
     const negatives = [];
-    const pattern = /-\(|\(|\)|(-?)(?:([A-Za-z]+):)?(?:"([^"]*)"?|([^\s()"]+))/g;
+    const pattern = /-\(|\(|\)|\||(-?)(?:([A-Za-z]+):)?(?:"([^"]*)"?|([^\s()"|]+))/g;
     let pendingOr = false;
     let negateNext = false; // 兼容旧格式 -( ... )
     let match;
@@ -37,6 +37,10 @@
         continue;
       }
       if (token === '(' || token === ')') continue;
+      if (token === '|') {
+        pendingOr = true; // 竖线即 OR，两侧可不留空格
+        continue;
+      }
 
       const [, minus, rawField, quotedValue, plainValue] = match;
       let field = rawField ? rawField.toLowerCase() : '';

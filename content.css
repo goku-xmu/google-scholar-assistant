@@ -186,10 +186,11 @@
 #extraction-progress-container.gsa-floating-card {
   position: fixed;
   left: 20px;
-  bottom: 17%;
+  /* 紧贴在“设置”按钮（bottom: 25%，高 40px）下方，不随窗口高度与之重叠 */
+  bottom: max(8px, calc(25% - 66px));
   z-index: 999;
-  width: 210px;
-  padding: 10px 12px 9px;
+  width: 160px;
+  padding: 8px 10px 7px;
   background: var(--gsa-surface);
   color: var(--gsa-text);
   border: 1px solid var(--gsa-border);
@@ -202,7 +203,8 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: 7px;
+  margin-bottom: 6px;
+  font-size: 11.5px;
   font-weight: 600;
 }
 
@@ -226,10 +228,11 @@
 }
 
 .gsa-progress-details {
-  margin-top: 6px;
+  margin-top: 5px;
   color: var(--gsa-text-3);
-  font-size: 11.5px;
+  font-size: 10.5px;
   text-align: center;
+  white-space: nowrap;
 }
 
 /* ---------- 提示条 ---------- */

@@ -667,7 +667,14 @@ function renderQueryExplain() {
 }
 
 // 根据当前表单构建谷歌学术检索链接；条件不完整时提示并返回 null
-const SCHOLAR_URL_WARN_LENGTH = 2000;
+const SCHOLAR_QUERY_MAX_CHARS = 256;
+
+// 估算检索式里有几个 source:"..." 完整落在前 256 个字符内
+function estimateEffectiveJournals(query) {
+  const matches = Array.from(query.matchAll(/source:"[^"]*"/g));
+  const effective = matches.filter(m => m.index + m[0].length <= SCHOLAR_QUERY_MAX_CHARS).length;
+  return { total: matches.length, effective };
+}
 
 function buildScholarSearchUrl(journalSources) {
   let query = document.getElementById('query-box').value.trim();
@@ -702,8 +709,9 @@ function buildScholarSearchUrl(journalSources) {
     return null;
   }
   if (journalFilterExpr) {
-    // 谷歌学术中 OR 先于空格（AND）结合，"检索式 期刊1 OR 期刊2"即"检索式 且（期刊1 或 期刊2）"；括号仅为可读
-    query = query ? `${query} (${journalFilterExpr})` : `(${journalFilterExpr})`;
+    // 期刊串平铺、不加括号：谷歌学术中 | (OR) 先于空格 (AND) 结合，
+    // "检索词 source:A|source:B" 即"检索词 且（A 或 B）"
+    query = query ? `${query} ${journalFilterExpr}` : journalFilterExpr;
   }
 
   const params = new URLSearchParams({ q: query });
@@ -719,8 +727,14 @@ function withSearchUrl(callback) {
   chrome.storage.local.get(['journalSources'], (data) => {
     const url = buildScholarSearchUrl(data.journalSources || {});
     if (!url) return;
-    if (url.length > SCHOLAR_URL_WARN_LENGTH) {
-      showCustomConfirm(`检索式较长（链接约 ${url.length} 个字符），谷歌学术可能无法返回结果。建议减少期刊数量。是否继续？`, (confirmed) => {
+    // 谷歌学术一次大约只识别检索式的前 256 个字符，超出部分会被忽略
+    const query = new URL(url).searchParams.get('q') || '';
+    if (query.length > SCHOLAR_QUERY_MAX_CHARS) {
+      const { total, effective } = estimateEffectiveJournals(query);
+      const scopeNote = total
+        ? `当前期刊范围共 ${total} 种，按顺序大约只有前 ${effective} 种会生效（自定义分类在前，新锐分区在后）。`
+        : '';
+      showCustomConfirm(`检索式共 ${query.length} 个字符，谷歌学术一次大约只识别前 ${SCHOLAR_QUERY_MAX_CHARS} 个，超出的部分会被忽略。${scopeNote}\n建议缩小期刊范围，或分几次检索。是否仍然继续？`, (confirmed) => {
         if (confirmed) callback(url);
       });
       return;
@@ -749,41 +763,32 @@ function directSearch() {
 }
 
 
+// 期刊范围 → 平铺的 source:"..."|source:"..."（自定义分类在前、新锐分区在后，去重；不加括号，避免谷歌学术解析嵌套括号出错）
 function buildJournalFilterExpression(selectedCategories, journalSources) {
-  const groupExpressions = [];
-  // 期刊名中的双引号会破坏 source:"..." 语法，直接去掉
-  const sourceTerm = (journal) => `source:"${String(journal).replace(/"/g, '').trim()}"`;
+  // | 两侧不留空格（已在谷歌学术实测与 " | " 结果一致），每种期刊省 2 个字符
+  return getScopeJournals(selectedCategories, journalSources).map(scholarSourceTerm).join('|');
+}
 
+// 期刊名中的双引号会破坏 source:"..." 语法，直接去掉
+function scholarSourceTerm(journal) {
+  return `source:"${String(journal).replace(/"/g, '').trim()}"`;
+}
+
+function getScopeJournals(selectedCategories, journalSources) {
+  const seen = new Set();
+  const result = [];
+  const add = (journal) => {
+    const name = String(journal || '').trim();
+    const key = name.toLowerCase().replace(/\s+/g, ' ');
+    if (!name || seen.has(key)) return;
+    seen.add(key);
+    result.push(name);
+  };
   selectedCategories.forEach((category) => {
-    const journals = Array.isArray(journalSources[category])
-      ? journalSources[category].map((j) => j.trim()).filter(Boolean)
-      : [];
-
-    if (journals.length === 0) {
-      return;
-    }
-
-    const expression = journals.map(sourceTerm).join(' OR ');
-    groupExpressions.push(journals.length > 1 ? `(${expression})` : expression);
+    (Array.isArray(journalSources[category]) ? journalSources[category] : []).forEach(add);
   });
-
-  const casJournals = Array.from(getCasSelectedJournals());
-  if (casJournals.length > 0) {
-    const expression = casJournals.map(sourceTerm).join(' OR ');
-    groupExpressions.push(casJournals.length > 1 ? `(${expression})` : expression);
-  }
-
-  if (groupExpressions.length === 0) {
-    return '';
-  }
-
-  if (groupExpressions.length === 1) {
-    return groupExpressions[0];
-  }
-
-  return groupExpressions
-    .map((expr) => (expr.startsWith('(') && expr.endsWith(')') ? expr : `(${expr})`))
-    .join(' OR ');
+  getCasSelectedJournals().forEach(add);
+  return result;
 }
 
 
