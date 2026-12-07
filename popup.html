@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>谷歌学术助手</title>
+  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="gsa-select.css">
+</head>
+<body>
+  <header class="title-container">
+    <img src="icon/icon128.png" alt="谷歌学术助手图标" class="title-icon">
+    <div class="title-text">
+      <h2>谷歌学术助手</h2>
+    </div>
+    <button class="theme-toggle" id="theme-toggle" title="切换主题">
+      <!-- Moon icon -->
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="moon-icon">
+        <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/>
+      </svg>
+      <!-- Sun icon -->
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="sun-icon">
+        <path d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12zm0-2a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM11 1h2v3h-2V1zm0 19h2v3h-2v-3zM3.515 4.929l1.414-1.414L7.05 5.636 5.636 7.05 3.515 4.93zM16.95 18.364l1.414-1.414 2.121 2.121-1.414 1.414-2.121-2.121zm2.121-14.85l1.414 1.415-2.121 2.121-1.414-1.414 2.121-2.121zM5.636 16.95l1.414 1.414-2.121 2.121-1.414-1.414 2.121-2.121zM23 11v2h-3v-2h3zM4 11v2H1v-2h3z"/>
+      </svg>
+    </button>
+  </header>
+
+  <main class="popup-main">
+  <!-- 构建高级搜索查询 -->
+  <section class="panel">
+  <div class="panel-title"><span class="panel-step">1</span>检索式</div>
+  <div class="builder-group">
+    <div class="field-builder">
+      <select id="field-select">
+        <option value="words">关键词</option>
+        <option value="phrase">精确短语</option>
+        <option value="author">作者</option>
+        <option value="intitle">标题</option>
+        <option value="source">期刊</option>
+      </select>
+      <input type="text" id="field-value" placeholder="输入关键词，多个词用空格分开">
+      <div class="op-group" role="group" aria-label="添加方式">
+        <button type="button" class="op-btn" data-op="AND" title="并且：结果必须同时满足（回车键同此）">AND</button>
+        <button type="button" class="op-btn" data-op="OR" title="或者：与上一个条件任选其一即可">OR</button>
+        <button type="button" class="op-btn op-btn-not" data-op="NOT" title="排除：结果中不能出现">NOT</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <div class="query-box-header">
+        <label for="query-box">搜索内容</label>
+        <button id="clear-query" class="clear-button">清除内容</button>
+      </div>
+      <textarea id="query-box" placeholder="用上方按钮添加条件，也可以直接在这里输入检索式"></textarea>
+      <div class="query-explain" id="query-explain" hidden></div>
+    </div>
+  </div>
+  </section>
+
+  <section class="panel">
+  <div class="panel-title"><span class="panel-step">2</span>期刊范围<span class="panel-hint">可同时选择新锐分区与自定义分类</span></div>
+  <div class="form-group form-group-flush">
+    <div class="journal-scope-container">
+      <div class="dropdown scope-dropdown" id="cas-dropdown">
+        <div class="dropdown-button scope-entry" id="cas-dropdown-button" role="button" tabindex="0"><span class="scope-entry-title">新锐分区</span><span class="scope-entry-summary" id="cas-scope-summary">未选择</span></div>
+        <div class="dropdown-content" id="cas-dropdown-content">
+          <div class="scope-sheet-header">
+            <div class="scope-sheet-heading">
+              <div class="scope-sheet-title">新锐分区</div>
+              <div class="scope-sheet-hint">选择大类或小类及分区等级，组合出检索的期刊范围</div>
+            </div>
+            <div class="completion-button-container">
+              <button id="cas-selection-complete" class="completion-button">选择完毕</button>
+            </div>
+          </div>
+          <div class="scope-sheet-body">
+            <div class="cas-filter-section">
+              <h4>大类分区</h4>
+            <select id="cas-major-select" data-gsa-combo="1" data-placeholder="输入或选择大类名称">
+              <option value="">选择大类</option>
+            </select>
+            <div class="cas-quartile-row">
+              <div class="cas-quartile-group" role="group" aria-label="大类分区选择">
+                <label class="cas-quartile-option"><input type="checkbox" value="1" class="cas-major-quartile">1区</label>
+                <label class="cas-quartile-option"><input type="checkbox" value="2" class="cas-major-quartile">2区</label>
+                <label class="cas-quartile-option"><input type="checkbox" value="3" class="cas-major-quartile">3区</label>
+                <label class="cas-quartile-option"><input type="checkbox" value="4" class="cas-major-quartile">4区</label>
+              </div>
+              <button id="cas-add-major" class="cas-add-btn">添加大类</button>
+            </div>
+            </div>
+            <div class="cas-filter-section">
+              <h4>小类分区</h4>
+            <input type="text" id="cas-minor-input" list="cas-minor-options" placeholder="输入或选择小类名称">
+            <datalist id="cas-minor-options"></datalist>
+            <div class="cas-quartile-row">
+              <div class="cas-quartile-group" role="group" aria-label="小类分区选择">
+                <label class="cas-quartile-option"><input type="checkbox" value="1" class="cas-minor-quartile">1区</label>
+                <label class="cas-quartile-option"><input type="checkbox" value="2" class="cas-minor-quartile">2区</label>
+                <label class="cas-quartile-option"><input type="checkbox" value="3" class="cas-minor-quartile">3区</label>
+                <label class="cas-quartile-option"><input type="checkbox" value="4" class="cas-minor-quartile">4区</label>
+              </div>
+              <button id="cas-add-minor" class="cas-add-btn">添加小类</button>
+            </div>
+            </div>
+            <div class="cas-selected-wrapper">
+              <div class="cas-selected-title">已选条件</div>
+              <div id="cas-selected-list" class="cas-selected-list"></div>
+            </div>
+            <div class="cas-top-controls">
+              <div class="cas-journal-filter">
+                <div class="cas-filter-header">
+                  <span class="cas-filter-title">已选期刊筛选</span>
+                  <span class="cas-filter-count" id="cas-filter-count">0</span>
+                  <span class="cas-filter-actions">
+                    <button type="button" class="cas-link-btn" id="cas-restore-excluded" hidden>恢复已移除</button>
+                    <button type="button" class="cas-link-btn is-danger" id="cas-clear-all" hidden>清空</button>
+                  </span>
+                </div>
+                <div class="cas-filter-content" id="cas-filter-content">
+                  <div class="cas-filter-empty">未选择期刊</div>
+                </div>
+                <button id="cas-save-to-category" class="cas-save-button">保存到自定义分类</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="dropdown scope-dropdown" id="journal-dropdown">
+        <div class="dropdown-button scope-entry" role="button" tabindex="0"><span class="scope-entry-title">自定义分类</span><span class="scope-entry-summary" id="journal-scope-summary">未选择</span></div>
+        <div class="dropdown-content" id="dropdown-content">
+            <div class="scope-sheet-header">
+              <div class="scope-sheet-heading">
+                <div class="scope-sheet-title">自定义分类</div>
+                <div class="scope-sheet-hint">勾选要检索的分类；点“期刊”查看和编辑其中的期刊，拖动 ≡ 调整顺序</div>
+              </div>
+              <div class="completion-button-container">
+                <button id="journal-selection-complete" class="completion-button">选择完毕</button>
+              </div>
+            </div>
+            <!-- 动态生成的期刊类别将插入在这里 -->
+            <!-- 添加期刊类别按钮 -->
+            <div class="category" id="add-category">
+              <button id="add-category-button">+ 添加期刊类别</button>
+            </div>
+            <!-- 导入导出按钮容器 -->
+            <div class="import-export-container">
+              <!-- 导入期刊范围按钮 -->
+              <div class="category-action" id="import-category">
+                <button id="import-category-button">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                  导入期刊范围
+                </button>
+                <input type="file" id="import-file-input" accept=".json">
+              </div>
+              <!-- 导出期刊范围按钮 -->
+              <div class="category-action" id="export-category">
+                <button id="export-category-button">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                  导出期刊范围
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+  <div class="panel-title"><span class="panel-step">3</span>时间与类型</div>
+  <div class="year-group">
+    <div class="form-group">
+      <label for="start-year">起始年份</label>
+      <input type="number" id="start-year" min="1800" max="2100" placeholder="不限">
+    </div>
+    <div class="form-group">
+      <label for="end-year">结束年份</label>
+      <input type="number" id="end-year" min="1800" max="2100" placeholder="不限">
+    </div>
+    <div class="form-group">
+      <label for="article-type">文章类型</label>
+      <select id="article-type">
+        <option value="0">所有文章</option>
+        <option value="1">综述文章</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="results-per-page">每页结果</label>
+      <select id="results-per-page">
+        <option value="10" selected>10</option>
+        <option value="15">15</option>
+        <option value="20">20</option>
+      </select>
+    </div>
+  </div>
+  </section>
+  <div class="contact-info">
+    <p>选择的期刊过多可能导致检索失败；如频繁出现验证或无法访问，可将每页结果调为 10。</p>
+  </div>
+  </main>
+
+  <footer class="popup-footer">
+  <div class="buttons">
+    <button id="generate-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+      生成链接并复制
+    </button>
+    <button id="search-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      直接搜索
+    </button>
+  </div>
+  </footer>
+  
+
+  <!-- Modal for Adding New Category -->
+  <div id="add-category-modal" class="modal">
+    <div class="modal-content">
+      <span class="close" id="close-modal">&times;</span>
+      <h3>添加期刊类别</h3>
+      <label for="new-category-name">类别名称:</label>
+      <input type="text" id="new-category-name" placeholder="例如：环境科学、医学、计算机...">
+      <label for="new-category-journals">期刊列表 (每行一个):</label>
+      <textarea id="new-category-journals" placeholder="例如：
+Environmental Health Perspectives
+Nature Communications
+Science of the Total Environment"></textarea>
+      <button id="save-new-category">保存</button>
+    </div>
+  </div>
+  
+
+  
+  <!-- 自定义提示弹窗 -->
+  <div id="custom-alert" class="custom-alert">
+    <div class="alert-content">
+      <img src="icon/icon128.png" alt="谷歌学术助手图标" class="alert-icon">
+      <div class="alert-message" id="alert-message"></div>
+      <button class="alert-button" id="alert-confirm">确定</button>
+    </div>
+  </div>
+  
+  <!-- 自定义确认对话框 -->
+  <div id="custom-confirm" class="custom-confirm">
+    <div class="confirm-content">
+      <img src="icon/icon128.png" alt="谷歌学术助手图标" class="confirm-icon">
+      <div class="confirm-message" id="confirm-message"></div>
+      <div class="confirm-buttons">
+        <button class="confirm-btn confirm-no" id="confirm-no-btn">取消</button>
+        <button class="confirm-btn confirm-yes" id="confirm-yes-btn">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自定义输入对话框 -->
+  <div id="custom-prompt" class="custom-prompt">
+    <div class="prompt-content">
+      <img src="icon/icon128.png" alt="谷歌学术助手图标" class="prompt-icon">
+      <div class="prompt-message" id="prompt-message"></div>
+      <input type="text" id="prompt-input" class="prompt-input" placeholder="请输入分类名称">
+      <div class="prompt-buttons">
+        <button class="prompt-btn prompt-cancel" id="prompt-cancel-btn">取消</button>
+        <button class="prompt-btn prompt-ok" id="prompt-ok-btn">确定</button>
+      </div>
+    </div>
+  </div>
+  
+  <script src="gsa-select.js"></script>
+  <script src="scholar-query.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

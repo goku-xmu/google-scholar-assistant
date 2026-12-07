@@ -1,0 +1,12 @@
+# 系统与编辑器
+.DS_Store
+.Rhistory
+.vscode/
+.idea/
+.claude/
+
+# 打包产物
+*.zip
+*.crx
+*.pem
+node_modules/

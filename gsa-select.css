@@ -1,0 +1,216 @@
+/* 谷歌学术助手 · 自定义下拉组件样式（popup 与页面注入界面共用，令牌见 popup.css / content.css） */
+.gsa-sel {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.gsa-sel-native {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.gsa-sel-trigger {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 34px;
+  margin: 0;
+  padding: 0 30px 0 10px;
+  border: 1px solid var(--gsa-border-strong, #d6d3c7);
+  border-radius: 8px;
+  background: var(--gsa-surface, #fff);
+  color: var(--gsa-text, #1f1e1d);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+}
+
+.gsa-sel-trigger:hover {
+  border-color: var(--gsa-text-3, #8a8880);
+}
+
+.gsa-sel-trigger:focus-visible,
+.gsa-sel.is-open .gsa-sel-trigger {
+  outline: none;
+  border-color: var(--gsa-accent, #c96442);
+  box-shadow: var(--gsa-ring, 0 0 0 3px rgba(201, 100, 66, 0.18));
+}
+
+.gsa-sel-trigger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.gsa-sel-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.gsa-sel-value.is-placeholder {
+  color: var(--gsa-text-3, #8a8880);
+}
+
+.gsa-sel-chevron {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--gsa-text-3, #8a8880);
+  border-bottom: 1.5px solid var(--gsa-text-3, #8a8880);
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.15s;
+}
+
+.gsa-sel.is-open .gsa-sel-chevron {
+  transform: translateY(-25%) rotate(-135deg);
+  border-color: var(--gsa-accent, #c96442);
+}
+
+/* 菜单（挂在 body 上） */
+.gsa-sel-menu {
+  position: fixed;
+  z-index: 2147483600;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-width: min(420px, calc(100vw - 16px));
+  padding: 4px;
+  overflow: hidden;
+  border: 1px solid var(--gsa-border, #e8e6dc);
+  border-radius: 10px;
+  background: var(--gsa-surface, #fff);
+  color: var(--gsa-text, #1f1e1d);
+  box-shadow: 0 2px 6px rgba(31, 30, 29, 0.08), 0 12px 32px rgba(31, 30, 29, 0.16);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.gsa-sel-search {
+  box-sizing: border-box;
+  width: 100%;
+  height: 30px;
+  margin: 0 0 4px;
+  padding: 0 10px;
+  border: 1px solid var(--gsa-border, #e8e6dc);
+  border-radius: 7px;
+  background: var(--gsa-surface-2, #f5f4ed);
+  color: var(--gsa-text, #1f1e1d);
+  font: inherit;
+  outline: none;
+}
+
+.gsa-sel-search:focus {
+  border-color: var(--gsa-accent, #c96442);
+}
+
+.gsa-sel-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.gsa-sel-option {
+  position: relative;
+  padding: 7px 28px 7px 10px;
+  border-radius: 6px;
+  color: var(--gsa-text, #1f1e1d);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  user-select: none;
+}
+
+.gsa-sel-option.is-active {
+  background: var(--gsa-surface-2, #f5f4ed);
+}
+
+.gsa-sel-option.is-selected {
+  color: var(--gsa-accent-text, #a5492d);
+  font-weight: 600;
+}
+
+.gsa-sel-option.is-selected::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 4px;
+  height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-60%) rotate(45deg);
+}
+
+.gsa-sel-option.is-muted {
+  color: var(--gsa-text-3, #8a8880);
+}
+
+.gsa-sel-empty {
+  padding: 10px;
+  color: var(--gsa-text-3, #8a8880);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.gsa-sel-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.gsa-sel-list::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: var(--gsa-border-strong, #d6d3c7);
+  background-clip: padding-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gsa-sel-trigger,
+  .gsa-sel-chevron {
+    transition: none !important;
+  }
+}
+
+/* 菜单内搜索框不使用宿主页面的通用聚焦光圈 */
+.gsa-sel-menu .gsa-sel-search,
+.gsa-sel-menu .gsa-sel-search:focus {
+  flex: none;
+  height: 32px;
+  margin: 2px 0 6px;
+  padding: 0 10px;
+  font-size: 12.5px;
+  line-height: 32px;
+  box-shadow: none;
+}
+
+.gsa-sel-menu .gsa-sel-search:focus {
+  border-color: var(--gsa-border-strong, #d6d3c7);
+  background: var(--gsa-surface, #fff);
+}
+
+/* 占位项（如“选择大类”）被选中时不显示对勾 */
+.gsa-sel-option.is-muted.is-selected {
+  font-weight: 400;
+  color: var(--gsa-text-3, #8a8880);
+}
+
+.gsa-sel-option.is-muted.is-selected::after {
+  display: none;
+}
